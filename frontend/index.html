@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>SentinelStream Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-900 text-white p-8">
+    <div class="max-w-4xl mx-auto">
+        <header class="flex justify-between items-center mb-8 border-b border-gray-700 pb-4">
+            <h1 class="text-3xl font-bold text-blue-400">🛡️ SentinelStream</h1>
+            <div id="status" class="text-sm text-green-500 font-mono">LIVE UPDATES</div>
+        </header>
+
+        <div class="bg-gray-800 p-6 rounded-lg mb-8 shadow-xl flex justify-center" style="max-height: 300px;">
+            <canvas id="sentimentChart"></canvas>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4" id="results-container">
+            <p class="text-gray-500 italic text-center">Ładowanie danych z AWS...</p>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "https://ftity9lcie.execute-api.eu-west-1.amazonaws.com/prod/results/expert_user";
+        let myChart = null;
+
+        async function fetchData() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                
+                updateChart(data);
+                renderCards(data);
+            } catch (err) { console.error("Błąd API:", err); }
+        }
+
+        function updateChart(data) {
+            const counts = { POSITIVE: 0, NEUTRAL: 0, NEGATIVE: 0 };
+            data.forEach(item => counts[item.sentiment]++);
+
+            const ctx = document.getElementById('sentimentChart').getContext('2d');
+            if (myChart) {
+                myChart.data.datasets[0].data = [counts.POSITIVE, counts.NEUTRAL, counts.NEGATIVE];
+                myChart.update();
+            } else {
+                myChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Pozytywne', 'Neutralne', 'Negatywne'],
+                        datasets: [{
+                            data: [counts.POSITIVE, counts.NEUTRAL, counts.NEGATIVE],
+                            backgroundColor: ['#10B981', '#6B7280', '#EF4444'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: { plugins: { legend: { labels: { color: 'white' } } } }
+                });
+            }
+        }
+
+        function renderCards(data) {
+            const container = document.getElementById('results-container');
+            container.innerHTML = '';
+            data.sort((a, b) => b.timestamp - a.timestamp).forEach(item => {
+                const card = document.createElement('div');
+                const color = item.sentiment === 'POSITIVE' ? 'border-green-500 bg-green-900/20' : 'border-red-500 bg-red-900/20';
+                card.className = `p-4 border-l-4 rounded shadow-lg mb-4 ${color}`;
+                card.innerHTML = `<p class="text-xs text-gray-400">${new Date(item.timestamp * 1000).toLocaleString()}</p>
+                                  <p class="text-lg">${item.text}</p>`;
+                container.appendChild(card);
+            });
+        }
+
+        setInterval(fetchData, 5000);
+        fetchData();
+    </script>
+</body>
+</html>

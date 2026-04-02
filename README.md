@@ -1,14 +1,15 @@
-# Welcome to your CDK TypeScript project
+# 🛡️ SentinelStream - Real-time Sentiment Dashboard
 
-This is a blank project for CDK development with TypeScript.
+System analizy danych w czasie rzeczywistym zbudowany na AWS (Serverless).
 
-The `cdk.json` file tells the CDK Toolkit how to execute your app.
+## 🚀 Architektura
+- **Ingestia:** Amazon SQS (kolejka wiadomości).
+- **Processing:** AWS Lambda (Node.js) + DynamoDB (NoSQL).
+- **API:** API Gateway + Lambda.
+- **Frontend:** S3 Static Website + Tailwind CSS + Chart.js.
+- **IaC:** AWS CDK (TypeScript).
 
-## Useful commands
-
-* `npm run build`   compile typescript to js
-* `npm run watch`   watch for changes and compile
-* `npm run test`    perform the jest unit tests
-* `npx cdk deploy`  deploy this stack to your default AWS account/region
-* `npx cdk diff`    compare deployed stack with current state
-* `npx cdk synth`   emits the synthesized CloudFormation template
+## 🛠️ Jak uruchomić?
+1. Zainstaluj zależności: `npm install`
+2. Wdróż w chmurze: `cdk deploy`
+3. Wyślij testową wiadomość przez AWS CLI (SQS).

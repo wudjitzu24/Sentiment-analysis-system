@@ -1,8 +1,24 @@
-*.js
-!jest.config.js
-*.d.ts
-node_modules
+# Zależności
+node_modules/
 
-# CDK asset staging directory
-.cdk.staging
-cdk.out
+# Pliki tymczasowe CDK i CloudFormation
+cdk.out/
+.cdk.staging/
+.parcel-cache/
+
+# Logi i dane systemowe
+*.log
+.DS_Store
+.env
+
+# Kompilacja TypeScript (ignoruj mapy i deklaracje)
+*.js.map
+*.d.ts
+
+# WYJĄTEK DLA LAMBD:
+# Jeśli Twoje lambdy są w folderze lambda/, upewnij się, że Git je widzi:
+!lambda/**/*.js
+
+# Ignoruj pliki JS generowane z TS w folderze lib/ lub bin/ (jeśli tam są)
+lib/**/*.js
+bin/**/*.js
